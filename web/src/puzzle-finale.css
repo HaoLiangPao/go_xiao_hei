@@ -1,0 +1,59 @@
+.puzzle-finale {
+  animation: finale-reveal 1800ms linear both;
+}
+
+.finale-drop {
+  fill: none;
+  stroke: #edfaff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: finale-fall 380ms linear both;
+}
+
+.finale-ripple {
+  fill: none;
+  stroke: #edfaff;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: finale-ripple 680ms ease-out both;
+}
+
+[data-puzzle-finale="grainRain"] .finale-ripple {
+  stroke: #b3a28b;
+}
+
+.finale-firefly {
+  animation: finale-drift 1210ms ease-in-out both;
+}
+
+@keyframes finale-reveal {
+  0%, 100% { opacity: 0; }
+  9%, 90% { opacity: 1; }
+}
+
+@keyframes finale-fall {
+  0% { opacity: 0; transform: translate(19px, -154px); }
+  20% { opacity: .72; }
+  86% { opacity: .65; }
+  100% { opacity: 0; transform: translate(0, 0); }
+}
+
+@keyframes finale-ripple {
+  0% { opacity: 0; transform: scale(.2); }
+  22% { opacity: .83; }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+@keyframes finale-drift {
+  0% { opacity: 0; transform: translate(0, 10px); }
+  30% { opacity: .93; }
+  57% { opacity: .35; }
+  74% { opacity: .82; }
+  100% { opacity: 0; transform: translate(var(--firefly-drift), -83px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .puzzle-finale { visibility: hidden; }
+  .puzzle-finale * { animation: none; }
+}

@@ -13,6 +13,7 @@ import { Fragment, PieceWell, Icon } from "./Artwork.jsx";
 import { pictures } from "./pictureCatalog.js";
 import { puzzleStories } from "./puzzleStories.js";
 import { MemoryEffect } from "./MemoryEffect.jsx";
+import { hasPuzzleFinale, PuzzleFinale } from "./PuzzleFinale.jsx";
 import { voiceProfiles } from "./voiceProfiles.js";
 import {
   colorGroups,
@@ -133,6 +134,7 @@ function Puzzle({ mode, sound, paused, gameRef, onComplete, onNext, material }) 
     [lastPlaced, setLastPlaced] = useState(null),
     [placementKind, setPlacementKind] = useState("direct"),
     [celebrations, setCelebrations] = useState([]),
+    [finalePlaying, setFinalePlaying] = useState(false),
     [saveError, setSaveError] = useState(false),
     [imageError, setImageError] = useState(false),
     [imageReady, setImageReady] = useState(false),
@@ -229,16 +231,23 @@ function Puzzle({ mode, sound, paused, gameRef, onComplete, onNext, material }) 
     setLastPlaced(id);
     setPlacementKind(fromDrag ? "drag" : "direct");
     sound.play("place");
+    const finished = next.size === total;
+    const playFinale = finished && hasPuzzleFinale(picture)
+      && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const unlocked = completedMemories(next, cols, rows, storyMemories).filter(
       (memory) => !seen.current.has(memory.id),
     );
     unlocked.forEach((memory) => seen.current.add(memory.id));
     if (unlocked.length) {
       dialogue.enqueue(unlocked);
-      setCelebrations(unlocked);
+      if (!playFinale) setCelebrations(unlocked);
       sound.play("memory");
     }
-    if (next.size === total) {
+    if (finished) {
+      if (playFinale) {
+        setCelebrations([]);
+        setFinalePlaying(true);
+      }
       onComplete(picture);
       dialogue.enqueue([story.ending]);
       setMessage("拼好了。点亮的片段可以再听一遍。");
@@ -294,6 +303,7 @@ function Puzzle({ mode, sound, paused, gameRef, onComplete, onNext, material }) 
     setZoom(false);
     setLastPlaced(null);
     setCelebrations([]);
+    setFinalePlaying(false);
     seen.current = new Set();
     dialogue.reset();
     setGroup("all");
@@ -512,6 +522,9 @@ function Puzzle({ mode, sound, paused, gameRef, onComplete, onNext, material }) 
                 {celebrations.map((memory) => (
                   <MemoryEffect key={memory.id} memory={memory} />
                 ))}
+                {finalePlaying && (
+                  <PuzzleFinale picture={picture} image={art.image} onFinish={() => setFinalePlaying(false)} />
+                )}
               </svg>
             </div>
           </div>
